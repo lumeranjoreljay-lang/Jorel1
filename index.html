@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Bible Memory Verse App</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Roboto:wght@400&display=swap" rel="stylesheet">
+
+<style>
+html, body {
+    height: 100%;
+    margin: 0;
+    font-family: 'Roboto', sans-serif;
+}
+
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-size: cover;
+    background-position: center;
+    transition: background-image 0.8s ease-in-out;
+    color: white;
+}
+
+.container {
+    background: rgba(0,0,0,0.45);
+    width: 95%;
+    height: 95%;
+    border-radius: 20px;
+    padding: 30px 50px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    overflow-y: auto;
+    box-shadow: 0 0 30px rgba(0,0,0,0.6);
+    position: relative;
+}
+
+/* Header: title centered, search on right */
+.header {
+    position: absolute;
+    top: 30px;
+    width: 90%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+h1 { 
+    font-family: 'Playfair Display', serif;
+    font-size: 42px; 
+    color: #ffd700; 
+    margin: 0;
+    letter-spacing: 1px;
+    flex: 1;
+    text-align: center; 
+}
+
+.search-container {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.search-container input {
+    width: 220px;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+    font-style: italic;
+}
+
+#verse { 
+    font-family: 'Playfair Display', serif;
+    font-size: 56px;  
+    color: #fffde7; 
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+#reference { 
+    font-family: 'Roboto', sans-serif;
+    font-size: 32px;  
+    color: #ffe69e; 
+    font-style: italic; 
+    margin-bottom: 40px;
+}
+
+.next-button {
+    padding: 8px 16px;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    background: #6b4226;
+    color: white;
+    cursor: pointer;
+    display: block;
+    transition: 0.3s;
+}
+.next-button:hover { background: #8b5e3c; }
+
+#searchResults {
+    width: 90%;
+    max-height: 200px;
+    overflow-y: auto;
+    margin-top: 20px;
+    text-align: left;
+}
+
+#searchResults div {
+    padding: 10px;
+    border-bottom: 1px solid #ccc;
+    cursor: pointer;
+    color: #fffde7;
+}
+#searchResults div:hover {
+    background: rgba(255,255,255,0.2);
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+    <!-- Header -->
+    <div class="header">
+        <h1>Bible Memory Verse</h1>
+        <div class="search-container">
+            <input type="text" id="search" placeholder="Search">
+            <button onclick="searchVerse()">Go</button>
+        </div>
+    </div>
+
+    <!-- Verse -->
+    <div id="verse">Click “Next Verse” to start memorizing!</div>
+    <div id="reference"></div>
+
+    <!-- Next Verse -->
+    <button class="next-button" onclick="nextVerse()">Next Verse</button>
+
+    <!-- Search Results -->
+    <div id="searchResults"></div>
+</div>
+
+<!-- Background Music -->
+<audio id="bgMusic" autoplay loop>
+    <source src="music/10000reasons.mp3" type="audio/mpeg">
+    Your browser does not support the audio element.
+</audio>
+
+<script>
+// Background images
+const bgImages = [
+    "https://wallpaperaccess.com/full/393735.jpg",
+    "https://tse1.mm.bing.net/th/id/OIP.z9DgCgl3z9jhbiJDMuwsOAHaEK?rs=1&pid=ImgDetMain&o=7&rm=3",
+    "https://th.bing.com/th/id/R.e7c44bd5c82363592ab45f4564491184?rik=pAu%2ffQtooSs8RQ&riu=http%3a%2f%2fwww.pixelstalk.net%2fwp-content%2fuploads%2f2016%2f03%2fBackground-Beautiful-Nature-wallpaper-HD.jpg&ehk=Jv7p2155beB9tEVNlgc4feCkvmvaqrk%2foEukyvKNZZk%3d&risl=&pid=ImgRaw&r=0",
+    "https://tse3.mm.bing.net/th/id/OIP.sXhVjWIyaf1K5ih2-J_vLgHaE8?w=3000&h=2000&rs=1&pid=ImgDetMain&o=7&rm=3",
+    "https://wallpaper-house.com/data/out/10/wallpaper2you_440876.jpg"
+];
+
+// 50 Bible Memory Verses
+const verses = [
+    {text:"For I know the plans I have for you, declares the Lord...", reference:"Jeremiah 29:11"},
+    {text:"I can do all things through Christ who strengthens me.", reference:"Philippians 4:13"},
+    {text:"Trust in the Lord with all your heart...", reference:"Proverbs 3:5"},
+    {text:"The Lord is my shepherd; I shall not want.", reference:"Psalm 23:1"},
+    {text:"Be strong and courageous...", reference:"Joshua 1:9"},
+    {text:"Commit to the Lord whatever you do...", reference:"Proverbs 16:3"},
+    {text:"Cast all your anxiety on him...", reference:"1 Peter 5:7"},
+    {text:"Let all that you do be done in love.", reference:"1 Corinthians 16:14"},
+    {text:"Rejoice always, pray continually...", reference:"1 Thessalonians 5:16-18"},
+    {text:"Do not be conformed to this world...", reference:"Romans 12:2"},
+    {text:"The fear of the Lord is the beginning of wisdom.", reference:"Proverbs 9:10"},
+    {text:"Delight yourself in the Lord and he will give you the desires of your heart.", reference:"Psalm 37:4"},
+    {text:"In all your ways submit to him...", reference:"Proverbs 3:6"},
+    {text:"Your word is a lamp to my feet...", reference:"Psalm 119:105"},
+    {text:"Blessed is the man who does not walk in the counsel of the wicked...", reference:"Psalm 1:1"},
+    {text:"Do everything in love.", reference:"1 Corinthians 16:14"},
+    {text:"Whatever you do, work at it with all your heart...", reference:"Colossians 3:23"},
+    {text:"The Lord is my light and my salvation...", reference:"Psalm 27:1"},
+    {text:"Be still, and know that I am God.", reference:"Psalm 46:10"},
+    {text:"Taste and see that the Lord is good.", reference:"Psalm 34:8"},
+    {text:"I have hidden your word in my heart...", reference:"Psalm 119:11"},
+    {text:"He will cover you with his feathers...", reference:"Psalm 91:4"},
+    {text:"Do not fear, for I am with you.", reference:"Isaiah 41:10"},
+    {text:"Seek first his kingdom...", reference:"Matthew 6:33"},
+    {text:"Pray without ceasing.", reference:"1 Thessalonians 5:17"},
+    {text:"Be joyful in hope, patient in affliction...", reference:"Romans 12:12"},
+    {text:"Do not be anxious about anything...", reference:"Philippians 4:6"},
+    {text:"And we know that in all things God works for the good...", reference:"Romans 8:28"},
+    {text:"Love the Lord your God with all your heart...", reference:"Matthew 22:37"},
+    {text:"Let your light shine before others...", reference:"Matthew 5:16"},
+    {text:"Bear one another's burdens...", reference:"Galatians 6:2"},
+    {text:"Therefore encourage one another and build each other up...", reference:"1 Thessalonians 5:11"},
+    {text:"Do not repay anyone evil for evil...", reference:"Romans 12:17"},
+    {text:"Clothe yourselves with compassion, kindness...", reference:"Colossians 3:12"},
+    {text:"For where your treasure is, there your heart will be also.", reference:"Matthew 6:21"},
+    {text:"Do not be overcome by evil, but overcome evil with good.", reference:"Romans 12:21"},
+    {text:"Do not let your hearts be troubled...", reference:"John 14:1"},
+    {text:"Peace I leave with you; my peace I give you.", reference:"John 14:27"},
+    {text:"And my God will meet all your needs...", reference:"Philippians 4:19"},
+    {text:"The Lord bless you and keep you...", reference:"Numbers 6:24"},
+    {text:"He gives strength to the weary...", reference:"Isaiah 40:29"},
+    {text:"Wait for the Lord; be strong and take heart...", reference:"Psalm 27:14"},
+    {text:"Rejoice in the Lord always...", reference:"Philippians 4:4"},
+    {text:"Serve wholeheartedly, as if you were serving the Lord.", reference:"Ephesians 6:7"},
+    {text:"Do not be afraid, little flock, for your Father has been pleased to give you the kingdom.", reference:"Luke 12:32"},
+    {text:"Let us not become weary in doing good...", reference:"Galatians 6:9"},
+    {text:"Be kind and compassionate to one another...", reference:"Ephesians 4:32"},
+    {text:"Do not worry about tomorrow...", reference:"Matthew 6:34"},
+    {text:"Praise the Lord. Give thanks to the Lord, for he is good.", reference:"Psalm 106:1"},
+    {text:"I have told you these things, so that in me you may have peace.", reference:"John 16:33"}
+];
+
+// Random background
+function changeBackground() {
+    const idx = Math.floor(Math.random() * bgImages.length);
+    document.body.style.backgroundImage = `url('${bgImages[idx]}')`;
+}
+
+// Next verse
+function nextVerse() {
+    changeBackground();
+    const index = Math.floor(Math.random() * verses.length);
+    const verse = verses[index];
+    document.getElementById("verse").textContent = verse.text;
+    document.getElementById("reference").textContent = verse.reference;
+    document.getElementById("searchResults").innerHTML = "";
+}
+
+// Search
+function searchVerse() {
+    changeBackground();
+    const keyword = document.getElementById("search").value.toLowerCase().trim();
+    const resultsDiv = document.getElementById("searchResults");
+    resultsDiv.innerHTML = "";
+    if (!keyword) return;
+
+    const results = verses.filter(v => v.text.toLowerCase().includes(keyword));
+    if (results.length === 0) {
+        resultsDiv.innerHTML = "No verses found.";
+        return;
+    }
+
+    results.forEach(v => {
+        const div = document.createElement("div");
+        div.textContent = v.text + " (" + v.reference + ")";
+        div.onclick = () => {
+            changeBackground();
+            document.getElementById("verse").textContent = v.text;
+            document.getElementById("reference").textContent = v.reference;
+            resultsDiv.innerHTML = "";
+        };
+        resultsDiv.appendChild(div);
+    });
+}
+</script>
+</body>
+</html>
